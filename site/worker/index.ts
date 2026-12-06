@@ -1,6 +1,7 @@
 import handler from "vinext/server/fetch-handler";
 import { runWithConnectorBinding } from "../lib/connector-context";
 import type { ConnectorBinding } from "../lib/connector-contract.mjs";
+import { dispatchPagesPublication, isWorkPublication } from "./pages-publication";
 
 const worker = {
   fetch(request: Request, env: Cloudflare.Env, ctx: ExecutionContext<{ CONNECTORS?: ConnectorBinding }>) {
@@ -23,7 +24,13 @@ const worker = {
         },
       };
     }
-    return runWithConnectorBinding(binding, () => handler.fetch(request, env, ctx));
+    const response = runWithConnectorBinding(binding, () => handler.fetch(request, env, ctx));
+    const token = env.ARCHIVE_GITHUB_DISPATCH_TOKEN;
+    if (!token || !isWorkPublication(request)) return response;
+    return Promise.resolve(response).then((result) => {
+      if (result.ok) ctx.waitUntil(dispatchPagesPublication(token));
+      return result;
+    });
   },
 };
 
