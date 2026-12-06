@@ -3,7 +3,8 @@ name: Publish Sites archive
 on:
   workflow_dispatch:
   schedule:
-    - cron: "7,22,37,52 * * * *"
+    # Monday at 10:07 in Asia/Shanghai (UTC+08:00).
+    - cron: "7 2 * * 1"
 
 permissions:
   contents: read
