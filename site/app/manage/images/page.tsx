@@ -3,7 +3,7 @@ import { requireArchiveOwner } from "../../archive/owner";
 import { galleryCategories, imagePagePath, imageUrl } from "../../gallery/catalog";
 import { listImageWorks } from "../../gallery/storage";
 import { SiteFrame } from "../../site-frame";
-import { RemoveImage } from "./remove-image";
+import { RemoveWork } from "../remove-work";
 
 export const metadata: Metadata = { title: "管理图片作品" };
 export const dynamic = "force-dynamic";
@@ -36,7 +36,7 @@ export default async function ManageImagesPage() {
                 </div>
                 <div className="managed-work-actions">
                   <a className="button button-secondary" href={imagePagePath(work.id)}>查看</a>
-                  <RemoveImage id={work.id} title={work.title} />
+                  <RemoveWork kind="image" id={work.id} title={work.title} />
                 </div>
               </li>
             ))}

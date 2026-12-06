@@ -8,7 +8,7 @@ export function isWorkPublication(request: Request) {
   const path = new URL(request.url).pathname;
   const action = request.headers.get("x-archive-action");
   if (path === "/api/writing" && action === "writing") {
-    return request.method === "POST" || request.method === "PUT";
+    return request.method === "POST" || request.method === "PUT" || request.method === "DELETE";
   }
   if (action !== "gallery") return false;
   return (path === "/api/gallery" && request.method === "POST")

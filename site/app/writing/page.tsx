@@ -20,7 +20,7 @@ export default async function WritingPage() {
     works = await listWritings(access.ownerId);
   } catch (error) {
     console.error("Could not read writing archive.", error);
-    works = await listWritings(null);
+    works = [];
     readError = true;
   }
 
@@ -33,7 +33,7 @@ export default async function WritingPage() {
         </div>
         {canManage && <a className="button button-primary" href="/writing/new">增加文字新作</a>}
       </header>
-      {readError && <p className="feedback" role="alert">暂时无法读取新收录的文章，请刷新页面。</p>}
+      {readError && <p className="feedback" role="alert">暂时无法读取文章，请刷新页面。</p>}
       <div className="writing-list">
         {works.map((work) => (
           <article key={work.slug} className="writing-entry">

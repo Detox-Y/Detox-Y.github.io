@@ -10,12 +10,13 @@ export const dynamic = "force-dynamic";
 async function recentWorks() {
   const ownerId = await getArchiveAccess().then((access) => access.ownerId).catch((error: unknown) => {
     console.error("Could not read archive identity.", error);
-    return null;
+    return undefined;
   });
+  if (ownerId === undefined) return { text: [], images: [] };
   const [text, images] = await Promise.all([
     listWritings(ownerId).catch((error: unknown) => {
       console.error("Could not read recent articles.", error);
-      return listWritings(null);
+      return [];
     }),
     listImageWorks(ownerId).catch((error: unknown) => {
       console.error("Could not read recent images.", error);

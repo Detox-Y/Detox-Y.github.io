@@ -2,6 +2,7 @@
 
 import { Eye, Heading2, Upload } from "lucide-react";
 import { useId, useRef, useState, type ChangeEvent, type FormEvent } from "react";
+import { RemoveWork } from "../../manage/remove-work";
 import {
   writingBodyLimit,
   writingChapterCountLimit,
@@ -233,6 +234,16 @@ export function WritingForm({ index, editing }: { index: WritingIndexEntry[]; ed
           <h1>{editing ? "编辑文字作品" : "增加文字新作"}</h1>
         </div>
         <div className="workbench-actions">
+          {editing && (
+            <RemoveWork
+              kind="writing"
+              id={editing.slug}
+              title={editing.draft.title}
+              etag={editing.etag}
+              returnTo="/manage/writing"
+              disabled={publishing || reading}
+            />
+          )}
           <button type="button" className="button button-secondary" onClick={() => setPreview(true)} disabled={publishing || reading}>
             <Eye size={17} aria-hidden="true" /> 预览
           </button>

@@ -11,7 +11,7 @@ import {
   writingSubtitleLimit,
   writingTitleLimit,
 } from "../../writing/fields";
-import { isPublishedWritingSlug, readPublishedWriting, readWritingSummary, writingKey } from "../../writing/storage";
+import { deletePublishedWriting, isPublishedWritingSlug, isWritingDeleted, readPublishedWriting, readWritingSummary, writingKey } from "../../writing/storage";
 import { normalizeWritingBody, sectionWritingFormat, type WritingChapter, type WritingContent } from "../../writing/structure";
 
 export const dynamic = "force-dynamic";
@@ -22,6 +22,35 @@ export function POST(request: Request) {
 
 export function PUT(request: Request) {
   return saveWriting(request, true);
+}
+
+export async function DELETE(request: Request) {
+  const { user, ownerId, canManage } = await getArchiveAccess();
+  if (!user) return Response.json({ error: "请先登录。" }, { status: 401 });
+  if (!canManage || !ownerId || request.headers.get("x-archive-action") !== "writing") {
+    return Response.json({ error: "只有站点作者可以删除作品。" }, { status: 403 });
+  }
+
+  const data: unknown = await request.json().catch(() => null);
+  if (!data || typeof data !== "object") {
+    return Response.json({ error: "无法识别要删除的作品。" }, { status: 400 });
+  }
+  const { id, etag } = data as Record<string, unknown>;
+  if (!isPublishedWritingSlug(id) || (etag !== null && typeof etag !== "string")) {
+    return Response.json({ error: "无法识别作品版本，请刷新页面。" }, { status: 400 });
+  }
+
+  try {
+    const result = await deletePublishedWriting(ownerId, id, etag);
+    if (result === "missing") return Response.json({ error: "找不到这篇作品。" }, { status: 404 });
+    if (result === "conflict") {
+      return Response.json({ error: "作品已在另一个页面更新。请刷新页面后再删除。" }, { status: 409 });
+    }
+    return new Response(null, { status: 204 });
+  } catch (error) {
+    console.error("Could not delete article.", error);
+    return Response.json({ error: "暂时无法删除作品，请再试一次。" }, { status: 503 });
+  }
 }
 
 function parseContent(data: Record<string, unknown>): WritingContent | null {
@@ -144,6 +173,9 @@ async function saveWriting(request: Request, isEdit: boolean) {
     });
     if (stored) return Response.json({ work: readWritingSummary(stored) }, { status: isEdit ? 200 : 201 });
     const updated = await bucket.head(key);
+    if (updated && isWritingDeleted(updated)) {
+      return Response.json({ error: "这篇作品已删除。" }, { status: 409 });
+    }
     if (isEdit && updated?.customMetadata?.editId !== editId) return editConflict();
     if (!updated) throw new Error("Published article is missing.");
     return Response.json({ work: readWritingSummary(updated) });

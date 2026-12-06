@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { cache } from "react";
 import { getArchiveAccess } from "../../../archive/owner";
+import { RemoveWork } from "../../../manage/remove-work";
 import { SiteFrame } from "../../../site-frame";
 import { galleryCategories, galleryPath, imageUrl, isWorkId } from "../../catalog";
 import { findImageWork } from "../../storage";
@@ -24,14 +25,16 @@ export async function generateMetadata({ params }: ImagePageProps): Promise<Meta
 export default async function ImagePage({ params }: ImagePageProps) {
   const work = await getWork((await params).id);
   if (!work) notFound();
+  const { canManage } = await getArchiveAccess();
   const category = galleryCategories[work.category];
 
   return (
     <SiteFrame current="/gallery">
       <article className="image-reader">
         <a className="return-link" href={galleryPath(work.category)}>返回{category}</a>
-        <header className="page-heading">
+        <header className={canManage ? "page-heading heading-with-action" : "page-heading"}>
           <h1>{work.title}</h1>
+          {canManage && <RemoveWork kind="image" id={work.id} title={work.title} returnTo="/manage/images" />}
         </header>
         <figure className="image-figure">
           {/* eslint-disable-next-line @next/next/no-img-element */}

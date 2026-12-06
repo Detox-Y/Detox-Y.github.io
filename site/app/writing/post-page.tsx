@@ -6,17 +6,11 @@ import { SiteFrame } from "../site-frame";
 import { WritingReader } from "./reader";
 import { isPublishedWritingSlug, readPublishedWriting, readWritingIndex } from "./storage";
 import { writingBlocks } from "./structure";
-import { getWriting } from "./works";
 
 const loadArticle = cache(async (slug: string) => {
   if (!isPublishedWritingSlug(slug)) return null;
-  try {
-    const { ownerId } = await getArchiveAccess();
-    return await readPublishedWriting(ownerId, slug);
-  } catch (error) {
-    if (!getWriting(slug)) throw error;
-    return readPublishedWriting(null, slug);
-  }
+  const { ownerId } = await getArchiveAccess();
+  return readPublishedWriting(ownerId, slug);
 });
 
 export async function postMetadata(slug: string, chapterId?: string): Promise<Metadata> {
