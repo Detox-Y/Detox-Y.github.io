@@ -67,8 +67,8 @@ export function UploadImage({ category }: { category: GalleryCategory }) {
           </select>
         </label>
         <label className="form-field">
-          <span>作品标题</span>
-          <input name="title" maxLength={100} placeholder="留空时使用文件名" />
+          <span>作品标题 <small>选填</small></span>
+          <input name="title" maxLength={100} />
         </label>
         <label className="form-field">
           <span>作品说明 <small>选填</small></span>

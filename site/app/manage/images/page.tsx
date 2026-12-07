@@ -30,7 +30,7 @@ export default async function ManageImagesPage() {
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img src={imageUrl(work.id)} alt="" width={76} height={62} loading="lazy" />
                   <div className="managed-work-copy">
-                    <h2>{work.title}</h2>
+                    {work.title && <h2>{work.title}</h2>}
                     <p>{galleryCategories[work.category]}</p>
                   </div>
                 </div>

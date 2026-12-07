@@ -19,7 +19,7 @@ const getWork = cache(async (id: string) => {
 
 export async function generateMetadata({ params }: ImagePageProps): Promise<Metadata> {
   const work = await getWork((await params).id);
-  return work ? { title: work.title, description: work.caption } : {};
+  return work ? { title: work.title || "图片作品", description: work.caption } : {};
 }
 
 export default async function ImagePage({ params }: ImagePageProps) {
@@ -32,13 +32,15 @@ export default async function ImagePage({ params }: ImagePageProps) {
     <SiteFrame current="/gallery">
       <article className="image-reader">
         <a className="return-link" href={galleryPath(work.category)}>返回{category}</a>
-        <header className={canManage ? "page-heading heading-with-action" : "page-heading"}>
-          <h1>{work.title}</h1>
-          {canManage && <RemoveWork kind="image" id={work.id} title={work.title} returnTo="/manage/images" />}
-        </header>
+        {(work.title || canManage) && (
+          <header className={canManage ? "page-heading heading-with-action" : "page-heading"}>
+            {work.title && <h1>{work.title}</h1>}
+            {canManage && <RemoveWork kind="image" id={work.id} title={work.title} returnTo="/manage/images" />}
+          </header>
+        )}
         <figure className="image-figure">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={imageUrl(work.id)} alt={work.title} fetchPriority="high" />
+          <img src={imageUrl(work.id)} alt={work.title || "图片作品"} fetchPriority="high" />
           {work.caption && <figcaption>{work.caption}</figcaption>}
         </figure>
       </article>

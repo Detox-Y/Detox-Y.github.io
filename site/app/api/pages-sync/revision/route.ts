@@ -1,5 +1,6 @@
 import { getArchiveAccess } from "../../../archive/owner";
 import { listArchiveObjects } from "../../../archive/storage";
+import { readImageWork } from "../../../gallery/storage";
 
 export const dynamic = "force-dynamic";
 
@@ -14,12 +15,17 @@ export async function GET() {
     : [];
   const inventory = groups.flat()
     .sort((left, right) => left.key.localeCompare(right.key))
-    .map((work) => [
-      work.key,
-      work.etag,
-      work.uploaded.toISOString(),
-      Object.entries(work.customMetadata ?? {}).sort(([left], [right]) => left.localeCompare(right)),
-    ]);
+    .map((work) => {
+      const metadata = work.key.startsWith("gallery/")
+        ? { ...work.customMetadata, title: readImageWork(work).title }
+        : work.customMetadata ?? {};
+      return [
+        work.key,
+        work.etag,
+        work.uploaded.toISOString(),
+        Object.entries(metadata).sort(([left], [right]) => left.localeCompare(right)),
+      ];
+    });
   const digest = await crypto.subtle.digest(
     "SHA-256",
     new TextEncoder().encode(JSON.stringify(inventory)),

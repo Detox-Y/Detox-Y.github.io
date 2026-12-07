@@ -50,7 +50,7 @@ export function RemoveWork(props: RemoveWorkProps) {
       <button
         className="button button-secondary"
         type="button"
-        aria-label={verb + "作品「" + title + "」"}
+        aria-label={title ? verb + "作品「" + title + "」" : undefined}
         disabled={disabled}
         onClick={() => {
           setError("");
@@ -64,7 +64,7 @@ export function RemoveWork(props: RemoveWorkProps) {
         onCancel={(event) => { if (removing) event.preventDefault(); }}
       >
         <h2 id={headingId}>{writing ? "删除这篇作品？" : "移除这张图片？"}</h2>
-        <p>「{title}」{writing ? "的正文和章节将一并删除。" : "将从图片作品中移除。"}</p>
+        <p>{title ? "「" + title + "」" : "这张图片"}{writing ? "的正文和章节将一并删除。" : "将从图片作品中移除。"}</p>
         {error && <p className="feedback" role="alert">{error}</p>}
         <div className="dialog-actions">
           <button type="button" className="button button-secondary" disabled={removing} onClick={() => dialog.current?.close()}>取消</button>

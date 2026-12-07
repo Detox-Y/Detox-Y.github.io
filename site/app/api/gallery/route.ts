@@ -46,9 +46,7 @@ export async function POST(request: Request) {
 
   const givenTitle = form.get("title");
   const givenCaption = form.get("caption");
-  const filename = file.name.replace(/\.[^.]+$/, "").trim();
-  const title = (typeof givenTitle === "string" ? givenTitle.trim() : "")
-    || filename.slice(0, 100) || "未命名作品";
+  const title = typeof givenTitle === "string" ? givenTitle.trim() : "";
   const caption = typeof givenCaption === "string" ? givenCaption.trim() : "";
   if (title.length > 100 || caption.length > 300) {
     return Response.json({ error: "标题限 100 字，说明限 300 字。" }, { status: 400 });

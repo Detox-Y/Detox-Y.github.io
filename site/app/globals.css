@@ -362,6 +362,7 @@ time { font-variant-numeric: tabular-nums; }
 .dialog-actions { display: flex; justify-content: flex-end; flex-wrap: wrap; gap: .55rem; margin-top: 1.05rem; }
 .feedback { color: var(--error); margin-block: .8rem; font-size: .94rem; }
 .viewer-dialog { width: 65rem; }
+.viewer-dialog .dialog-heading .icon-button { margin-inline-start: auto; }
 .viewer-image {
   display: grid;
   place-items: center;
@@ -459,7 +460,9 @@ body:has(dialog[open]) { overflow: hidden; }
 .image-reader { width: min(100%, 61rem); margin: 3.1rem auto 0; }
 .image-reader .page-heading { margin-block: 1.2rem 1.6rem; }
 .image-reader .page-heading h1 { overflow-wrap: anywhere; font-size: clamp(2.1rem, 5.2vw, 3.9rem); }
+.image-reader .heading-with-action > .button:first-child { margin-inline-start: auto; }
 .image-figure { margin: 0; }
+.image-reader > .return-link + .image-figure { margin-top: 1.2rem; }
 .image-figure img {
   width: 100%;
   height: auto;

@@ -1,3 +1,4 @@
+import { env } from "cloudflare:workers";
 import { archiveBucket, listArchiveObjects } from "../archive/storage";
 import { isGalleryCategory, type ImageWork } from "./catalog";
 
@@ -11,9 +12,13 @@ export function galleryKey(ownerId: string, id: string) {
 
 export function readImageWork(object: R2Object): ImageWork {
   const metadata = object.customMetadata;
+  const id = object.key.slice(object.key.lastIndexOf("/") + 1);
+  const savedTitle = metadata?.title?.trim() ?? "";
+  // Match the known legacy upload by both ID and its saved filename.
+  const title = env.ARCHIVE_LEGACY_IMAGE_TITLE === id + ":" + savedTitle ? "" : savedTitle;
   return {
-    id: object.key.slice(object.key.lastIndexOf("/") + 1),
-    title: metadata?.title || "未命名作品",
+    id,
+    title,
     caption: metadata?.caption || "",
     category: isGalleryCategory(metadata?.category) ? metadata.category : "other",
     uploadedAt: object.uploaded.toISOString(),

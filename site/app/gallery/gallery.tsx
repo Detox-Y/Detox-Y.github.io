@@ -58,7 +58,7 @@ export function Gallery({ initialWorks, canManage, category }: GalleryProps) {
       }
       viewer.current?.close();
       setWorks((current) => current.filter((item) => item.id !== work.id));
-      setAnnouncement("已移除「" + work.title + "」。");
+      setAnnouncement(work.title ? "已移除「" + work.title + "」。" : "已移除这张图片。");
     } catch {
       setRemoveError("移除失败，请再试一次。");
     } finally {
@@ -87,7 +87,7 @@ export function Gallery({ initialWorks, canManage, category }: GalleryProps) {
                 <img src={imageUrl(work.id)} alt="" loading="lazy" decoding="async" />
               </span>
               <span className="work-caption">
-                <strong>{work.title}</strong>
+                {work.title && <strong>{work.title}</strong>}
                 <span>{galleryCategories[work.category]}</span>
               </span>
             </button>
@@ -97,13 +97,14 @@ export function Gallery({ initialWorks, canManage, category }: GalleryProps) {
       <dialog
         ref={viewer}
         className="dialog viewer-dialog"
-        aria-labelledby="viewer-heading"
+        aria-labelledby={selected?.title ? "viewer-heading" : undefined}
+        aria-label={selected?.title ? undefined : "图片预览"}
         onKeyDown={navigateViewer}
         onCancel={(event) => { if (removing) event.preventDefault(); }}
         onClose={() => { setSelectedId(null); setConfirmRemove(false); }}
       >
         <div className="dialog-heading">
-          <h2 id="viewer-heading">{selected?.title || "作品预览"}</h2>
+          {selected?.title && <h2 id="viewer-heading">{selected.title}</h2>}
           <button
             type="button"
             className="icon-button"
@@ -116,7 +117,7 @@ export function Gallery({ initialWorks, canManage, category }: GalleryProps) {
           <>
             <div className="viewer-image">
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={imageUrl(selected.id)} alt={selected.title} />
+              <img src={imageUrl(selected.id)} alt={selected.title || "图片作品"} />
             </div>
             <div className="viewer-detail">
               <p className="entry-genre">{galleryCategories[selected.category]}</p>
@@ -137,7 +138,7 @@ export function Gallery({ initialWorks, canManage, category }: GalleryProps) {
             </div>
             {confirmRemove && (
               <div className="remove-confirmation">
-                <p>确定移除「{selected.title}」？</p>
+                <p>{selected.title ? "确定移除「" + selected.title + "」？" : "确定移除这张图片？"}</p>
                 {removeError && <p className="feedback" role="alert">{removeError}</p>}
                 <div className="dialog-actions">
                   <button type="button" className="button button-secondary" disabled={removing} onClick={() => { setConfirmRemove(false); setRemoveError(""); }}>取消</button>
